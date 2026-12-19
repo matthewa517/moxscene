@@ -34,7 +34,7 @@
 
     /* Screen 1: Start */
     #start-screen {
-      background: url('assets/MoxScene.webp') center/cover no-repeat;
+      background: url('MoxScene.webp') center/cover no-repeat;
     }
 
     #play-btn {
@@ -58,7 +58,7 @@
     /* Screen 2: Directions */
     #directions-screen {
       display: flex;
-      background: url('assets/MSBackground.webp') center/cover no-repeat;
+      background: url('MSBackground.webp') center/cover no-repeat;
       justify-content: center;
       align-items: center;
     }
@@ -106,13 +106,13 @@
       position: absolute;
       top: 20px;
       left: 20px;
-      background-image: url('assets/MSBack.webp');
+      background-image: url('MSBack.webp');
     }
 
     /* Screen 3: Quiz */
     #quiz-screen {
       display: flex;
-      background: url('assets/MSBackground.webp') center/cover no-repeat;
+      background: url('MSBackground.webp') center/cover no-repeat;
       flex-direction: column;
       justify-content: center;
       align-items: center;
@@ -124,7 +124,7 @@
       width: 90%;
       max-width: 750px;
       height: 36px;
-      background: url('assets/MsLoading.webp') center 40% / 100% auto no-repeat;
+      background: url('MsLoading.webp') center 40% / 100% auto no-repeat;
     }
 
     #progress-fill {
@@ -165,7 +165,7 @@
       height: 96px;
       padding: 0 28px;
       border: none;
-      background: url('assets/MSAns.webp') center 55.5% / 200% auto no-repeat;
+      background: url('MSAns.webp') center 55.5% / 200% auto no-repeat;
       color: white;
       font-family: 'Silkscreen', monospace;
       font-size: 11px;
@@ -219,11 +219,11 @@
     }
 
     #back-btn {
-      background-image: url('assets/MSBack.webp');
+      background-image: url('MSBack.webp');
     }
 
     #next-btn {
-      background-image: url('assets/MSNext.webp');
+      background-image: url('MSNext.webp');
     }
 
     /* Screen 4: Result */
@@ -231,7 +231,7 @@
       display: flex;
       box-sizing: border-box;
       padding: 0 24px;
-      background: url('assets/MSBackground.webp') center/cover no-repeat;
+      background: url('MSBackground.webp') center/cover no-repeat;
       flex-direction: column;
       justify-content: center;
       align-items: center;
@@ -304,7 +304,7 @@
       display: flex;
       box-sizing: border-box;
       padding: 0 24px;
-      background: url('assets/MSBackground.webp') center/cover no-repeat;
+      background: url('MSBackground.webp') center/cover no-repeat;
       flex-direction: column;
       justify-content: center;
       align-items: center;
@@ -333,7 +333,7 @@
       position: absolute;
       top: 20px;
       left: 20px;
-      background-image: url('assets/MSBack.webp');
+      background-image: url('MSBack.webp');
     }
 
     /* Live glossy shine over the whole page */
@@ -383,7 +383,7 @@
     <button class="nav-btn" id="directions-back-btn" onclick="openStart()"></button>
 
     <div class="directions-card">
-      <img src="assets/MSDirections.webp" alt="Directions">
+      <img src="MSDirections.webp" alt="Directions">
       <button id="start-quiz-btn" onclick="startQuiz()"></button>
     </div>
   </div>
@@ -597,9 +597,9 @@
       // Swap NEXT for FINISH on the last question
       let nextBtn = document.getElementById('next-btn');
       if (current === questions.length - 1) {
-        nextBtn.style.backgroundImage = "url('assets/MSFinish.webp')";
+        nextBtn.style.backgroundImage = "url('MSFinish.webp')";
       } else {
-        nextBtn.style.backgroundImage = "url('assets/MSNext.webp')";
+        nextBtn.style.backgroundImage = "url('MSNext.webp')";
       }
     }
 
