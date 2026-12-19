@@ -1,0 +1,688 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <meta charset="UTF-8">
+  <title>MoxScene</title>
+  <link href="https://fonts.googleapis.com/css2?family=Emilys+Candy&family=Silkscreen&display=swap" rel="stylesheet">
+  <style>
+    body {
+      margin: 0;
+      overflow: hidden;
+      background: #0d2b30;
+      font-family: 'Silkscreen', monospace;
+      color: white;
+    }
+
+    /* Smooth fade between all screens */
+    .screen {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100vh;
+      opacity: 0;
+      visibility: hidden;
+      pointer-events: none;
+      transition: opacity 0.45s ease, visibility 0.45s ease;
+    }
+
+    .screen.active {
+      opacity: 1;
+      visibility: visible;
+      pointer-events: auto;
+    }
+
+    /* Screen 1: Start */
+    #start-screen {
+      background: url('assets/MoxScene.webp') center/cover no-repeat;
+    }
+
+    #play-btn {
+      position: absolute;
+      left: 54.2%;
+      top: 61%;
+      width: 26.5%;
+      height: 26%;
+      border-radius: 999px;
+      background: transparent;
+      border: none;
+      cursor: pointer;
+      transition: background 0.2s ease, box-shadow 0.2s ease;
+    }
+
+    #play-btn:hover {
+      background: rgba(255, 255, 255, 0.14);
+      box-shadow: 0 0 18px rgba(255, 255, 255, 0.8), 0 0 28px #e600c8;
+    }
+
+    /* Screen 2: Directions */
+    #directions-screen {
+      display: flex;
+      background: url('assets/MSBackground.webp') center/cover no-repeat;
+      justify-content: center;
+      align-items: center;
+    }
+
+    .directions-card {
+      position: relative;
+      width: 78%;
+      max-width: 850px;
+      border: 4px solid #e600c8;
+      border-radius: 24px;
+      overflow: hidden;
+      transform: translateY(18px);
+      transition: transform 0.45s ease;
+    }
+
+    #directions-screen.active .directions-card {
+      transform: translateY(0);
+    }
+
+    .directions-card img {
+      display: block;
+      width: 100%;
+    }
+
+    #start-quiz-btn {
+      position: absolute;
+      left: 63.5%;
+      top: 82%;
+      width: 34.5%;
+      height: 16%;
+      border-radius: 999px;
+      background: transparent;
+      border: none;
+      cursor: pointer;
+      transition: background 0.2s ease, box-shadow 0.2s ease, transform 0.2s ease;
+    }
+
+    #start-quiz-btn:hover {
+      background: rgba(255, 255, 255, 0.14);
+      box-shadow: 0 0 14px rgba(255, 255, 255, 0.8), 0 0 22px #e600c8;
+      transform: scale(1.03);
+    }
+
+    #directions-back-btn {
+      position: absolute;
+      top: 20px;
+      left: 20px;
+      background-image: url('assets/MSBack.webp');
+    }
+
+    /* Screen 3: Quiz */
+    #quiz-screen {
+      display: flex;
+      background: url('assets/MSBackground.webp') center/cover no-repeat;
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
+      gap: 18px;
+    }
+
+    .progress-bar {
+      position: relative;
+      width: 90%;
+      max-width: 750px;
+      height: 36px;
+      background: url('assets/MsLoading.webp') center 40% / 100% auto no-repeat;
+    }
+
+    #progress-fill {
+      position: absolute;
+      left: 5.5%;
+      top: 7px;
+      height: 14px;
+      width: 9%;
+      border-radius: 20px;
+      background: #e600c8;
+      transition: width 0.35s ease;
+    }
+
+    #question-count {
+      margin: 0;
+      color: #b8f4ff;
+      font-size: 14px;
+      text-shadow: 0 2px 4px black;
+    }
+
+    #question-text {
+      margin: 0;
+      max-width: 740px;
+      padding: 0 20px;
+      font-family: 'Emilys Candy', cursive;
+      font-size: 34px;
+      text-align: center;
+      text-shadow: 0 3px 8px black;
+    }
+
+    .answers-grid {
+      display: grid;
+      grid-template-columns: 320px 320px;
+      gap: 16px;
+    }
+
+    .ans-btn {
+      height: 96px;
+      padding: 0 28px;
+      border: none;
+      background: url('assets/MSAns.webp') center 55.5% / 200% auto no-repeat;
+      color: white;
+      font-family: 'Silkscreen', monospace;
+      font-size: 11px;
+      line-height: 1.35;
+      text-shadow: 0 2px 4px black;
+      cursor: pointer;
+      transition: transform 0.2s ease, filter 0.2s ease, color 0.2s ease;
+    }
+
+    .ans-btn:hover {
+      transform: scale(1.05);
+      filter: brightness(1.18);
+      color: #b8f4ff;
+    }
+
+    .ans-btn.selected {
+      color: #b8f4ff;
+      filter: brightness(1.28);
+      transform: scale(1.04);
+    }
+
+    .ans-btn:active {
+      transform: scale(0.97);
+    }
+
+    .nav-buttons {
+      display: flex;
+      gap: 40px;
+      margin-top: 8px;
+    }
+
+    .nav-btn {
+      width: 170px;
+      height: 60px;
+      border: none;
+      background-color: transparent;
+      background-repeat: no-repeat;
+      background-position: 48.5% 56%;
+      background-size: 270% auto;
+      cursor: pointer;
+      transition: transform 0.2s ease, filter 0.2s ease;
+    }
+
+    .nav-btn:hover {
+      transform: scale(1.08);
+      filter: brightness(1.22);
+    }
+
+    .nav-btn:active {
+      transform: scale(0.96);
+    }
+
+    #back-btn {
+      background-image: url('assets/MSBack.webp');
+    }
+
+    #next-btn {
+      background-image: url('assets/MSNext.webp');
+    }
+
+    /* Screen 4: Result */
+    #result-screen {
+      display: flex;
+      box-sizing: border-box;
+      padding: 0 24px;
+      background: url('assets/MSBackground.webp') center/cover no-repeat;
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
+      gap: 18px;
+      text-align: center;
+    }
+
+    #result-label {
+      margin: 0;
+      color: #b8f4ff;
+      font-size: 14px;
+      text-shadow: 0 2px 4px black;
+    }
+
+    #result-style {
+      margin: 0;
+      font-family: 'Emilys Candy', cursive;
+      font-size: 52px;
+      color: white;
+      text-shadow: 0 3px 10px black;
+    }
+
+    #result-desc {
+      margin: 0;
+      max-width: 580px;
+      color: #b8f4ff;
+      font-size: 13px;
+      line-height: 1.6;
+      text-shadow: 0 2px 4px black;
+    }
+
+    .result-buttons {
+      display: flex;
+      gap: 16px;
+      margin-top: 8px;
+    }
+
+    .action-btn {
+      padding: 14px 28px;
+      border: 3px solid white;
+      border-radius: 30px;
+      background: #e600c8;
+      color: white;
+      font-family: 'Silkscreen', monospace;
+      font-size: 14px;
+      cursor: pointer;
+      transition: transform 0.2s ease, box-shadow 0.2s ease, filter 0.2s ease;
+    }
+
+    .action-btn:hover {
+      transform: scale(1.06);
+      filter: brightness(1.15);
+      box-shadow: 0 0 14px rgba(255, 255, 255, 0.8), 0 0 22px #e600c8;
+    }
+
+    .action-btn:active {
+      transform: scale(0.96);
+    }
+
+    .secondary-btn {
+      background: #6c7bff;
+    }
+
+    .secondary-btn:hover {
+      box-shadow: 0 0 14px rgba(255, 255, 255, 0.8), 0 0 22px #6c7bff;
+    }
+
+    /* Screen 5: Avatar Coming Soon */
+    #avatar-screen {
+      display: flex;
+      box-sizing: border-box;
+      padding: 0 24px;
+      background: url('assets/MSBackground.webp') center/cover no-repeat;
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
+      gap: 18px;
+      text-align: center;
+    }
+
+    #avatar-screen h2 {
+      margin: 0;
+      font-family: 'Emilys Candy', cursive;
+      font-size: 48px;
+      color: white;
+      text-shadow: 0 3px 10px black;
+    }
+
+    #avatar-screen p {
+      margin: 0;
+      max-width: 560px;
+      color: #b8f4ff;
+      font-size: 14px;
+      line-height: 1.6;
+      text-shadow: 0 2px 4px black;
+    }
+
+    #avatar-back-btn {
+      position: absolute;
+      top: 20px;
+      left: 20px;
+      background-image: url('assets/MSBack.webp');
+    }
+
+    /* Live glossy shine over the whole page */
+    #gloss-overlay {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      z-index: 999;
+      box-shadow: inset 0 0 70px rgba(255, 255, 255, 0.16);
+      background: linear-gradient(
+        120deg,
+        transparent 40%,
+        rgba(255, 255, 255, 0.22) 50%,
+        transparent 60%
+      );
+      background-size: 350% 100%;
+      animation: liveShine 6s ease-in-out infinite;
+    }
+
+    @keyframes liveShine {
+      0% {
+        background-position: 100% 0;
+      }
+      65% {
+        background-position: 0% 0;
+      }
+      100% {
+        background-position: 0% 0;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <div id="gloss-overlay"></div>
+
+  <!-- Screen 1: Start -->
+  <div id="start-screen" class="screen active">
+    <button id="play-btn" onclick="openDirections()"></button>
+  </div>
+
+  <!-- Screen 2: Directions -->
+  <div id="directions-screen" class="screen">
+    <button class="nav-btn" id="directions-back-btn" onclick="openStart()"></button>
+
+    <div class="directions-card">
+      <img src="assets/MSDirections.webp" alt="Directions">
+      <button id="start-quiz-btn" onclick="startQuiz()"></button>
+    </div>
+  </div>
+
+  <!-- Screen 3: Quiz -->
+  <div id="quiz-screen" class="screen">
+    <div class="progress-bar">
+      <div id="progress-fill"></div>
+    </div>
+
+    <p id="question-count">QUESTION 1 OF 10</p>
+    <h2 id="question-text"></h2>
+
+    <div class="answers-grid">
+      <button id="ans0" class="ans-btn" onclick="pickAnswer(0)"></button>
+      <button id="ans1" class="ans-btn" onclick="pickAnswer(1)"></button>
+      <button id="ans2" class="ans-btn" onclick="pickAnswer(2)"></button>
+      <button id="ans3" class="ans-btn" onclick="pickAnswer(3)"></button>
+    </div>
+
+    <div class="nav-buttons">
+      <button class="nav-btn" id="back-btn" onclick="goBack()"></button>
+      <button class="nav-btn" id="next-btn" onclick="goNext()"></button>
+    </div>
+  </div>
+
+  <!-- Screen 4: Result -->
+  <div id="result-screen" class="screen">
+    <p id="result-label">YOUR SIGNATURE STYLE IS...</p>
+    <h2 id="result-style"></h2>
+    <p id="result-desc"></p>
+
+    <div class="result-buttons">
+      <button id="create-avatar-btn" class="action-btn" onclick="openAvatarScreen()">CREATE MY AVATAR</button>
+      <button id="restart-btn" class="action-btn secondary-btn" onclick="playAgain()">PLAY AGAIN</button>
+    </div>
+  </div>
+
+  <!-- Screen 5: Avatar Coming Soon -->
+  <div id="avatar-screen" class="screen">
+    <button class="nav-btn" id="avatar-back-btn" onclick="backToResult()"></button>
+    <h2>Avatar Creation Coming Soon!</h2>
+    <p>Stay tuned! Soon you'll be able to build an avatar that matches your vibe.</p>
+    <button class="action-btn secondary-btn" onclick="playAgain()">PLAY AGAIN</button>
+  </div>
+
+  <script>
+    const questions = [
+      {
+        question: "What is your vibe?",
+        options: [
+          { text: "Masculine", styles: ["Archive", "Dark Academia"] },
+          { text: "Feminine", styles: ["McBling", "Gyaru", "Soft Girl"] },
+          { text: "Both", styles: ["Indie Sleaze", "Emo/Scene", "Bohemian"] }
+        ]
+      },
+      {
+        question: "Which pattern resonates more with you?",
+        options: [
+          { text: "Stripes", styles: ["Emo/Scene", "Archive"] },
+          { text: "Animal Print", styles: ["McBling", "Gyaru"] },
+          { text: "Polka Dots", styles: ["Soft Girl", "Bohemian"] },
+          { text: "Plaid", styles: ["Dark Academia", "Indie Sleaze"] }
+        ]
+      },
+      {
+        question: "Would you say you're more Minimalist or Maximalist?",
+        options: [
+          { text: "Minimalist", styles: ["Dark Academia", "Archive", "Soft Girl", "Indie Sleaze"] },
+          { text: "Maximalist", styles: ["McBling", "Gyaru", "Emo/Scene", "Bohemian"] }
+        ]
+      },
+      {
+        question: "What is your intended silhouette when getting dressed?",
+        options: [
+          { text: "Oversized", styles: ["Emo/Scene", "Bohemian"] },
+          { text: "Tight", styles: ["McBling", "Indie Sleaze"] },
+          { text: "Relaxed", styles: ["Soft Girl", "Archive"] },
+          { text: "Fitted", styles: ["Dark Academia", "Gyaru"] }
+        ]
+      },
+      {
+        question: "You're at the mall, where do you go first?",
+        options: [
+          { text: "Victoria's Secret / PINK", styles: ["McBling", "Soft Girl"] },
+          { text: "Aeropostale", styles: ["Gyaru", "Bohemian"] },
+          { text: "Spencer's", styles: ["Emo/Scene", "Indie Sleaze"] },
+          { text: "Me? Shop in store?", styles: ["Archive", "Dark Academia"] }
+        ]
+      },
+      {
+        question: "Which color combination stands out to you most?",
+        options: [
+          { text: "Pink and Black", styles: ["Emo/Scene", "Gyaru"] },
+          { text: "Green and Brown", styles: ["Bohemian", "Dark Academia"] },
+          { text: "Teal and White", styles: ["Soft Girl", "McBling"] },
+          { text: "Black and Gray", styles: ["Archive", "Indie Sleaze"] }
+        ]
+      },
+      {
+        question: "What is your ideal night out?",
+        options: [
+          { text: "Clubbing? Duh", styles: ["McBling", "Indie Sleaze"] },
+          { text: "Dinner at a fancy restaurant", styles: ["Dark Academia", "Gyaru"] },
+          { text: "Walking around the town/city taking pics", styles: ["Bohemian", "Archive"] },
+          { text: "I don't go out at night", styles: ["Soft Girl", "Emo/Scene"] }
+        ]
+      },
+      {
+        question: "You're shopping for jeans, which brand makes you audibly gasp?",
+        options: [
+          { text: "Miss Me", styles: ["McBling", "Bohemian"] },
+          { text: "True Religion", styles: ["Gyaru", "Archive"] },
+          { text: "Affliction", styles: ["Emo/Scene", "Indie Sleaze"] },
+          { text: "Vintage Levi's", styles: ["Dark Academia", "Soft Girl"] }
+        ]
+      },
+      {
+        question: "What is your favorite TV show genre?",
+        options: [
+          { text: "Reality TV", styles: ["McBling", "Gyaru"] },
+          { text: "Psychological Thriller", styles: ["Dark Academia", "Emo/Scene"] },
+          { text: "Romance", styles: ["Soft Girl", "Bohemian"] },
+          { text: "Sci-Fi / Action", styles: ["Archive", "Indie Sleaze"] }
+        ]
+      },
+      {
+        question: "How long does it take you to get ready?",
+        options: [
+          { text: "15 minutes", styles: ["Indie Sleaze", "Bohemian"] },
+          { text: "30 minutes", styles: ["Archive", "Dark Academia"] },
+          { text: "1 hour", styles: ["Soft Girl", "Emo/Scene"] },
+          { text: "2+ hours", styles: ["McBling", "Gyaru"] }
+        ]
+      }
+    ];
+
+    const descriptions = {
+      "Indie Sleaze": "Messy hair, flash photography, vintage layers, and effortless cool.",
+      "McBling": "Sparkles, rhinestones, bold color, and unapologetic 2000s glam.",
+      "Dark Academia": "Moody palettes, tailored layers, classic textures, and poetic energy.",
+      "Bohemian": "Free-spirited, earthy tones, relaxed silhouettes, and romantic vintage.",
+      "Emo/Scene": "High contrast, expressive layers, bold music taste, and edgy charm.",
+      "Archive": "Rare pieces, sharp silhouettes, monochrome fits, and collector status.",
+      "Gyaru": "Statement glam, bold prints, sky-high confidence, and total icon energy.",
+      "Soft Girl": "Sweet tones, cozy textures, dreamy details, and gentle nostalgia."
+    };
+
+    let current = 0;
+    let answers = [];
+
+    const startScreen = document.getElementById('start-screen');
+    const directionsScreen = document.getElementById('directions-screen');
+    const quizScreen = document.getElementById('quiz-screen');
+    const resultScreen = document.getElementById('result-screen');
+    const avatarScreen = document.getElementById('avatar-screen');
+
+    // Simple helper to smoothly fade from one screen to another
+    function showScreen(screenToShow) {
+      startScreen.classList.remove('active');
+      directionsScreen.classList.remove('active');
+      quizScreen.classList.remove('active');
+      resultScreen.classList.remove('active');
+      avatarScreen.classList.remove('active');
+
+      screenToShow.classList.add('active');
+    }
+
+    function openDirections() {
+      showScreen(directionsScreen);
+    }
+
+    function openStart() {
+      showScreen(startScreen);
+    }
+
+    function startQuiz() {
+      current = 0;
+      showQuestion();
+      showScreen(quizScreen);
+    }
+
+    function showQuestion() {
+      let q = questions[current];
+
+      document.getElementById('question-count').textContent = "QUESTION " + (current + 1) + " OF " + questions.length;
+      document.getElementById('question-text').textContent = q.question;
+
+      // Update progress bar width
+      let percent = (current + 1) / questions.length;
+      document.getElementById('progress-fill').style.width = (percent * 89) + "%";
+
+      // Put the options into the buttons (and hide any unused ones)
+      for (let i = 0; i < 4; i++) {
+        let btn = document.getElementById('ans' + i);
+
+        if (i < q.options.length) {
+          btn.style.display = 'block';
+          btn.textContent = q.options[i].text;
+        } else {
+          btn.style.display = 'none';
+        }
+
+        if (answers[current] === i) {
+          btn.classList.add('selected');
+        } else {
+          btn.classList.remove('selected');
+        }
+      }
+
+      // Swap NEXT for FINISH on the last question
+      let nextBtn = document.getElementById('next-btn');
+      if (current === questions.length - 1) {
+        nextBtn.style.backgroundImage = "url('assets/MSFinish.webp')";
+      } else {
+        nextBtn.style.backgroundImage = "url('assets/MSNext.webp')";
+      }
+    }
+
+    function pickAnswer(choice) {
+      answers[current] = choice;
+
+      for (let i = 0; i < 4; i++) {
+        document.getElementById('ans' + i).classList.remove('selected');
+      }
+
+      document.getElementById('ans' + choice).classList.add('selected');
+    }
+
+    function goBack() {
+      if (current > 0) {
+        current = current - 1;
+        showQuestion();
+      } else {
+        showScreen(directionsScreen);
+      }
+    }
+
+    function goNext() {
+      if (current < questions.length - 1) {
+        current = current + 1;
+        showQuestion();
+      } else {
+        showResult();
+        showScreen(resultScreen);
+      }
+    }
+
+    function showResult() {
+      let scores = {
+        "Indie Sleaze": 0,
+        "McBling": 0,
+        "Dark Academia": 0,
+        "Bohemian": 0,
+        "Emo/Scene": 0,
+        "Archive": 0,
+        "Gyaru": 0,
+        "Soft Girl": 0
+      };
+
+      // Add 1 point for each style connected to each picked answer
+      for (let i = 0; i < questions.length; i++) {
+        let picked = answers[i];
+        if (picked !== undefined) {
+          let styles = questions[i].options[picked].styles;
+          for (let j = 0; j < styles.length; j++) {
+            scores[styles[j]] = scores[styles[j]] + 1;
+          }
+        }
+      }
+
+      // Find the style with the highest score
+      let topStyle = "Indie Sleaze";
+      let topScore = -1;
+      for (let style in scores) {
+        if (scores[style] > topScore) {
+          topScore = scores[style];
+          topStyle = style;
+        }
+      }
+
+      document.getElementById('result-style').textContent = topStyle;
+      document.getElementById('result-desc').textContent = descriptions[topStyle];
+    }
+
+    function openAvatarScreen() {
+      showScreen(avatarScreen);
+    }
+
+    function backToResult() {
+      showScreen(resultScreen);
+    }
+
+    function playAgain() {
+      answers = [];
+      current = 0;
+      showScreen(startScreen);
+    }
+  </script>
+
+</body>
+</html>
